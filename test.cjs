@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),g=require('./engine.js');
+assert.equal(g.C.length,24);assert.equal(new Set(g.C.map(c=>c.id)).size,24);
+let a=g.make(123,'survival'),b=g.make(123,'survival');g.begin(a);g.begin(b);assert.deepEqual(a,b);
+assert.equal(g.act(a,'food'),false);assert.equal(g.open(a,0),true);assert.equal(g.open(a,1),false);assert.equal(g.choosePhase(a),true);assert.equal(a.actions.length,3);assert.equal(g.act(a,a.actions[0]),true);assert.equal(a.day,2);assert.equal(a.phase,'box');
+let s=g.make(111);s.day=7;g.begin(s);assert(s.event.hard);s.day=14;g.begin(s);assert(s.event.hard);
+s=g.make(123);s.streak=4;g.begin(s);assert(s.boxes.every(id=>g.C.find(c=>c.id===id).rarity>=1));
+s=g.make(123);g.begin(s);g.open(s,0);g.choosePhase(s);s.food=0;s.med=0;s.power=0;g.act(s,'diplomacy');assert.equal(s.result,'loss');
+s=g.make(123);s.day=24;s.food=s.power=s.med=100;s.support=90;s.pressure=3;s.calm=2;g.begin(s);g.open(s,0);g.choosePhase(s);g.act(s,'diplomacy');assert.equal(s.result,'win');
+s=g.make(812,'quick');g.begin(s);for(let day=1;day<=7;day++){assert.equal(s.day,day);g.open(s,0);g.choosePhase(s);g.act(s,s.actions[0]);if(day<7)assert.notEqual(s.phase,'result');}assert.equal(s.result,'win');assert.equal(s.day,7);
+s=g.make(812,'survival');g.begin(s);for(let day=1;day<=7;day++){g.open(s,0);g.choosePhase(s);g.act(s,s.actions[0]);}assert.notEqual(s.phase,'result');assert.equal(s.day,8);
+console.log('All gameplay checks passed, including 7-day Quick Mode and Survival.');
